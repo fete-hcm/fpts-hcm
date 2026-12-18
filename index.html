@@ -159,16 +159,28 @@
       </div>
     </div>
 
-    <!-- Góc chia sẻ: form Tally (KpoLq8). Bài gửi hiện thẳng ở mục #chiase qua Apps Script -->
-    <div class="card share-box" id="guichiase">
+    <!-- Góc chia sẻ: form gửi thẳng tới Google Sheet qua Apps Script, bài hiện ngay ở mục #chiase -->
+    <form class="card share-box" id="guichiase" novalidate>
       <h3>GÓC CHIA SẺ</h3>
       <p class="sub">Một lời cảm ơn, một kỷ niệm hay một điều muốn nói, gửi đến cả nhà FPTS HCM.</p>
-      <iframe data-tally-src="https://tally.so/embed/KpoLq8?hideTitle=1&transparentBackground=1&dynamicHeight=1"
-              loading="lazy" width="100%" height="460" frameborder="0" marginheight="0" marginwidth="0"
-              title="Góc chia sẻ" style="display:block;border:0"></iframe>
-      <input type="file" id="anh" hidden><div id="file-name" hidden></div>
-      <div class="note">Bài viết sẽ hiện ở Góc chia sẻ sau khoảng một phút. <a href="#chiase">Xem các chia sẻ ↓</a></div>
-    </div>
+      <div class="row2">
+        <div><label for="cs-name">Họ tên</label>
+          <input class="field" id="cs-name" name="name" maxlength="60" autocomplete="name" placeholder="Trống = ẩn danh"></div>
+        <div><label for="cs-dept">Phòng ban</label>
+          <input class="field" id="cs-dept" name="dept" maxlength="60" placeholder="Không bắt buộc"></div>
+      </div>
+      <div><label for="cs-text">Điều bạn muốn chia sẻ *</label>
+        <textarea class="field" id="cs-text" name="text" maxlength="1500" required placeholder="Viết vài dòng nhé…"></textarea>
+        <div class="count"><span id="cs-count">0</span>/1500</div></div>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <div class="share-actions">
+        <label class="file-btn">📷 <span id="cs-file-label">Thêm ảnh</span><input type="file" id="cs-image" accept="image/*"></label>
+        <button class="btn btn-primary" type="submit" id="cs-submit">Gửi chia sẻ</button>
+      </div>
+      <div class="preview" id="cs-preview" hidden><img alt="Ảnh xem trước"><button type="button" id="cs-remove" aria-label="Bỏ ảnh">×</button></div>
+      <div class="msg" id="cs-msg" role="status" aria-live="polite"></div>
+      <div class="note">Bài hiện ngay trong Góc chia sẻ. Vui lòng viết lời lẽ văn minh và không đăng thông tin khách hàng hay số liệu kinh doanh. <a href="#chiase">Xem các chia sẻ ↓</a></div>
+    </form>
   </div>
 </section>
 
@@ -326,17 +338,29 @@
   });
   $('dlg-close').onclick = () => $('dlg').close();
   renderAlbums();
-
-  $('anh').addEventListener('change', (e) => { const f = e.target.files[0]; $('file-name').textContent = f ? 'Đã chọn: ' + f.name : ''; });
 })();
 </script>
 
-<!-- Góc chia sẻ tự động (Tally → Google Sheet → Apps Script) -->
+<!-- Góc chia sẻ tự động (form trên web → Apps Script → Google Sheet) -->
 <style>
-  /* Ô gửi bài: form Tally tràn vừa khung */
-  #guichiase{gap:4px}
-  #guichiase .sub{margin:0 0 4px;font-size:14px;color:var(--muted)}
-  #guichiase iframe{width:calc(100% + 44px);margin:0 -22px}
+  /* Ô gửi bài */
+  #guichiase{gap:12px}
+  #guichiase .sub{margin:-4px 0 0;font-size:14px;color:var(--muted)}
+  #guichiase label{display:block;margin-bottom:4px;font-weight:600}
+  #guichiase label span{font-weight:400}
+  #guichiase .row2{display:flex;flex-wrap:wrap;gap:10px}
+  #guichiase .row2>div{flex:1 1 150px;min-width:0}
+  #guichiase textarea.field{min-height:120px}
+  #guichiase .field:focus{outline:2px solid var(--orange);outline-offset:1px;background:#fff}
+  #guichiase .count{text-align:right;font-size:12px;color:var(--muted);margin-top:2px}
+  #guichiase .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  #guichiase .file-btn{margin:0;font-weight:600}
+  #guichiase .btn[disabled]{opacity:.6;cursor:wait}
+  #guichiase .preview{position:relative;align-self:flex-start}
+  #guichiase .preview img{max-height:140px;width:auto;border-radius:10px}
+  #guichiase .preview button{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(26,26,46,.75);color:#fff;cursor:pointer;font-size:16px;line-height:1}
+  #guichiase .msg{font-size:14px;font-weight:600;min-height:0}
+  #guichiase .msg.ok{color:var(--green-text)} #guichiase .msg.err{color:#B42318}
 
   /* Tường chia sẻ: bài mới và bài cũ chung một bức tường dạng so le */
   .wall{columns:3 290px;column-gap:18px}
@@ -354,29 +378,26 @@
   .post .who{order:2;padding-top:12px;border-top:1px dashed #E6DCCB}
   .post .avatar{flex-basis:38px;height:38px;font-size:15px}
   .post .new{margin-left:auto;font-size:12px;font-weight:800;color:#fff;background:var(--orange);padding:4px 10px;border-radius:999px}
-  .post video{width:100%;max-height:360px;background:#000;display:block}
-  .post .file{order:1;font-size:14px;font-weight:700;color:var(--orange-text)}
-  @media (prefers-reduced-motion:reduce){.post{transition:none}.post:hover{transform:none}}
+  .post .report{order:3;align-self:flex-end;border:0;background:none;padding:0;font-size:12px;color:#9CA3AF;cursor:pointer}
+  .post .report:hover{color:#B42318}
+  .post.just{animation:pop .6s ease}
+  @keyframes pop{from{transform:scale(.96);box-shadow:0 0 0 4px rgba(252,115,33,.35)}to{transform:none}}
+  @media (prefers-reduced-motion:reduce){.post{transition:none}.post:hover{transform:none}.post.just{animation:none}}
 </style>
-<script src="https://tally.so/widgets/embed.js" async onload="window.Tally && Tally.loadEmbeds()"></script>
 <script>
 (function () {
-  // Link Apps Script (kết thúc bằng /exec) — trả về các bài gửi từ Tally
-  var API = 'https://script.google.com/macros/s/AKfycbywV9ZdwgXooY41QR9OsnZk_i7UniJMfG-LgSN-SsCWtshYy9tI8CJy7c3h1mkB_3z9vg/exec';
-  var REFRESH_SECONDS = 60;
+  // ▼▼ DÁN LINK APPS SCRIPT (kết thúc bằng /exec) VÀO GIỮA HAI DẤU NHÁY ▼▼
+  var API = 'DAN_LINK_APPS_SCRIPT_VAO_DAY';
+  var REFRESH_SECONDS = 30; // tự tải bài mới mỗi 30 giây
 
-  // Phòng khi Tally tải chậm: tự gắn link form sau 4 giây
-  setTimeout(function () {
-    document.querySelectorAll('iframe[data-tally-src]').forEach(function (f) { if (!f.src) f.src = f.dataset.tallySrc; });
-  }, 4000);
-
+  var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var isImg = function (u) { return /\.(jpe?g|png|gif|webp|heic)(\?|$)/i.test(u); };
-  var isToday = function (v) { var t = new Date(); var k = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); return String(v || '').slice(0, 10) === k; };
-  var isVid = function (u) { return /\.(mp4|mov|webm|m4v)(\?|$)/i.test(u); };
+  var store = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } },
+                set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
+  var ready = /^https:\/\/script\.google\.com\//.test(API);
 
-  // Khung chứa bài từ Tally, đặt ngay trên các bài cũ trong mục Góc chia sẻ
-  var old = document.getElementById('posts');
+  // ---------- Tường bài ----------
+  var old = $('posts');
   if (!old) return;
   var wall = document.createElement('div');
   wall.className = 'wall';
@@ -386,46 +407,123 @@
   wall.appendChild(box);
   wall.appendChild(old);
 
+  var posts = [];
+  var reported = store.get('cs-reported') || [];
+
+  function when(v) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(v || '');
+    if (!m) return esc(v);
+    var d = new Date(+m[1], m[2] - 1, +m[3]);
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var day = d.getTime() === t.getTime() ? 'Hôm nay' : d.toLocaleDateString('vi-VN');
+    return day + (m[4] ? ' · ' + m[4] + ':' + m[5] : '');
+  }
+  function isToday(v) { return /^Hôm nay/.test(when(v)); }
+
   function card(p, i) {
     var name = (p.name || '').trim() || 'Một người FPTS ẩn danh';
     var who = name + (p.dept ? ' – ' + p.dept : '');
-    var initial = (p.name || '').trim() ? p.name.trim().split(' ').pop().charAt(0) : '♥';
-    var d = /^\d{4}-\d\d-\d\d/.test(p.date || '') ? new Date(p.date.slice(0, 10) + 'T00:00:00').toLocaleDateString('vi-VN') : esc(p.date);
-    var media = (p.media || []).filter(function (u) { return /^https:\/\//.test(u); });
-    var top = media.length && isImg(media[0])
-      ? '<a href="' + esc(media[0]) + '" target="_blank" rel="noopener"><img src="' + esc(media[0]) + '" alt="Ảnh chia sẻ của ' + esc(name) + '" loading="lazy"></a>'
-      : media.length && isVid(media[0]) ? '<video src="' + esc(media[0]) + '" controls preload="metadata" playsinline></video>' : '';
-    var more = media.slice(top ? 1 : 0).map(function (u) {
-      return '<a class="file" href="' + esc(u) + '" target="_blank" rel="noopener">📎 Xem tệp đính kèm</a>';
-    }).join('');
-    return '<div class="card post">' + top +
+    var initial = (p.name || '').trim() ? p.name.trim().split(' ').pop().charAt(0).toUpperCase() : '♥';
+    var img = /^https:\/\//.test(p.image || '')
+      ? '<a href="' + esc(p.image) + '" target="_blank" rel="noopener"><img src="' + esc(p.image) + '" alt="Ảnh chia sẻ của ' + esc(name) + '" loading="lazy"></a>' : '';
+    return '<div class="card post' + (p.just ? ' just' : '') + '" data-id="' + esc(p.id) + '">' + img +
       '<div class="in"><div class="who"><div class="avatar" style="background:' + (i % 2 ? '#2E9C77' : '#C4520F') + '">' + esc(initial) + '</div>' +
-      '<div><strong>' + esc(who) + '</strong><br><span style="color:var(--muted);font-size:13px">' + d + '</span></div>' +
+      '<div><strong>' + esc(who) + '</strong><br><span style="color:var(--muted);font-size:13px">' + when(p.date) + '</span></div>' +
       (isToday(p.date) ? '<span class="new">Mới</span>' : '') + '</div>' +
-      '<p>' + esc(p.text) + '</p>' + more + '</div></div>';
+      '<p>' + esc(p.text) + '</p>' +
+      '<button type="button" class="report" data-report="' + esc(p.id) + '">⚑ Báo cáo</button></div></div>';
+  }
+  function render() {
+    box.innerHTML = posts.filter(function (p) { return reported.indexOf(p.id) < 0; }).map(card).join('');
   }
 
   function load() {
+    if (!ready) return;
     fetch(API + '?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (list) { if (Array.isArray(list)) box.innerHTML = list.map(card).join(''); })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (list) {
+        if (!Array.isArray(list)) return;
+        var just = posts.filter(function (p) { return p.just; }).map(function (p) { return p.id; });
+        posts = list.map(function (p) { if (just.indexOf(p.id) >= 0) p.just = true; return p; });
+        render();
+      })
       .catch(function () {});
   }
   load();
   setInterval(function () { if (!document.hidden) load(); }, REFRESH_SECONDS * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
 
-  // Ảnh không tải được thì đổi thành đường link
-  box.addEventListener('error', function (e) {
-    var img = e.target; if (img.tagName !== 'IMG') return;
-    var a = img.closest('a'); if (a) { a.className = 'file'; a.style.padding = '16px 18px 0'; a.textContent = '📎 Xem tệp đính kèm'; }
-  }, true);
+  // Ảnh không tải được thì ẩn đi
+  box.addEventListener('error', function (e) { if (e.target.tagName === 'IMG') { var a = e.target.closest('a'); (a || e.target).remove(); } }, true);
 
-  // Vừa gửi bài xong: tải lại sau 8 giây và 30 giây để bài mới hiện ra
-  window.addEventListener('message', function (e) {
-    if (e.origin !== 'https://tally.so') return;
-    var m = e.data;
-    if (typeof m === 'string') { if (m.indexOf('Tally.') < 0) return; try { m = JSON.parse(m); } catch (_) { return; } }
-    if (m && m.event === 'Tally.FormSubmitted') { setTimeout(load, 8000); setTimeout(load, 30000); }
+  // Báo cáo bài
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-report]'); if (!b) return;
+    var id = b.getAttribute('data-report');
+    if (!confirm('Báo cáo bài này là không phù hợp? Bài sẽ được ẩn với bạn, và tự ẩn với mọi người khi có nhiều báo cáo.')) return;
+    reported.push(id); store.set('cs-reported', reported); render();
+    fetch(API + '?action=report&id=' + encodeURIComponent(id)).catch(function () {});
+  });
+
+  // ---------- Form gửi bài ----------
+  var form = $('guichiase'), text = $('cs-text'), msg = $('cs-msg'), btn = $('cs-submit'), file = $('cs-image');
+  var imageData = '';
+  function say(t, ok) { msg.textContent = t; msg.className = 'msg ' + (ok ? 'ok' : 'err'); }
+  text.addEventListener('input', function () { $('cs-count').textContent = text.value.length; });
+
+  // Nén ảnh trên máy người gửi: cạnh dài tối đa 1600px, JPEG
+  function shrink(f) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(im.width, im.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.82));
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(); };
+      im.src = url;
+    });
+  }
+  function clearImage() { imageData = ''; file.value = ''; $('cs-preview').hidden = true; $('cs-file-label').textContent = 'Thêm ảnh'; }
+  file.addEventListener('change', function () {
+    var f = file.files[0]; if (!f) return clearImage();
+    if (!/^image\//.test(f.type)) { clearImage(); return say('Chỉ hỗ trợ tệp ảnh.'); }
+    $('cs-file-label').textContent = 'Đang xử lý…';
+    shrink(f).then(function (d) {
+      imageData = d; $('cs-preview').querySelector('img').src = d; $('cs-preview').hidden = false;
+      $('cs-file-label').textContent = 'Đổi ảnh'; msg.textContent = '';
+    }).catch(function () { clearImage(); say('Không đọc được ảnh này (thử ảnh JPG hoặc PNG).'); });
+  });
+  $('cs-remove').addEventListener('click', clearImage);
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var body = { name: $('cs-name').value.trim(), dept: $('cs-dept').value.trim(), text: text.value.trim(), image: imageData, website: form.website.value };
+    if (body.text.length < 5) { text.focus(); return say('Bạn viết thêm vài chữ nhé.'); }
+    if (!ready) return say('Góc chia sẻ chưa được kết nối (thiếu link Apps Script).');
+    var last = store.get('cs-last') || 0;
+    if (Date.now() - last < 60000) return say('Bạn vừa gửi một bài, đợi khoảng 1 phút rồi gửi tiếp nhé.');
+
+    btn.disabled = true; btn.textContent = 'Đang gửi…'; msg.textContent = '';
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) return say((res && res.error) || 'Chưa gửi được, bạn thử lại nhé.');
+        store.set('cs-last', Date.now());
+        form.reset(); clearImage(); $('cs-count').textContent = '0';
+        if (res.pending || !res.post) return say('Cảm ơn bạn! Bài sẽ hiện sau khi Ban FETE xem qua.', true);
+        res.post.just = true;
+        posts = [res.post].concat(posts.filter(function (p) { return p.id !== res.post.id; }));
+        render();
+        say('Đã đăng! Cảm ơn bạn đã chia sẻ 🧡', true);
+        setTimeout(function () { $('chiase').scrollIntoView({ behavior: 'smooth' }); }, 600);
+      })
+      .catch(function () { say('Mất kết nối, bạn thử lại nhé.'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Gửi chia sẻ'; });
   });
 })();
 </script>
